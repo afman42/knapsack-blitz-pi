@@ -21,7 +21,7 @@ def capacity_dp(items, capacity):
         if end > reach:
             dp[reach + 1 : end + 1] = [total] * (end - reach)
         dp[weight : end + 1] = [
-            a if a >= b + value else b + value
+            a if a >= (candidate := b + value) else candidate
             for a, b in zip(dp[weight : end + 1], dp)
         ]
         reach = end
@@ -36,7 +36,7 @@ def value_dp(items, capacity):
     for weight, value in sorted(items, key=lambda item: item[1]):
         dp.extend([infinity] * value)
         dp[value:] = [
-            a if a <= b + weight else b + weight
+            a if a <= (candidate := b + weight) else candidate
             for a, b in zip(dp[value:], dp)
         ]
     for value in range(len(dp) - 1, -1, -1):
@@ -301,6 +301,8 @@ def solve_case(items, capacity):
 
 
 def main():
+    # The input contract puts no decimal-digit limit on integers or answers.
+    sys.set_int_max_str_digits(0)
     data = iter(map(int, sys.stdin.buffer.read().split()))
     cases = next(data, 0)
     output = []

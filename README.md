@@ -38,7 +38,8 @@ Output:
 
 ## Solver
 
-- Parse all integers from buffered stdin; write joined output once.
+- Parse all integers from buffered stdin; write joined output once. Disable
+  Python's decimal-conversion digit cap so very large inputs and answers work.
 - Always take positive-value zero-weight items. Discard nonpositive values and
   items exceeding capacity. Return immediately when everything fits.
 - Divide weights and values by their respective GCDs; floor scaled capacity.
@@ -47,7 +48,8 @@ Output:
   meet in the middle when the bitset would be too large and N <= 44.
 - Select capacity DP or minimum-weight-per-value DP using estimated transition
   counts and table sizes. Both use list comprehensions, with a growing active
-  range; a secondary DP threshold covers correlated branch-and-bound cores.
+  range and one candidate addition per transition; a secondary DP threshold
+  covers correlated branch-and-bound cores.
 - Use meet in the middle for N <= 44 when dense tables are too expensive.
   Prune dominated half-subsets after each item, then join frontiers in linear
   time.
@@ -78,8 +80,11 @@ worst-case running time of every possible input.
 - 800 forced-strategy cases compare capacity DP, value DP, MITM,
   branch and bound, and equal-density MITM with brute force.
 - 160 further huge-integer cases exercise branch-and-bound search directly.
-- Empty stdin, T=0, N=0, W=0, zero weights/values, overweight items, GCD rounding,
-  multiple cases, reversed batches, and almost-equal huge-integer densities.
+- Empty or whitespace-only stdin, T=0, N=0, W=0, zero weights/values, overweight
+  items, GCD rounding, multiple cases, reversed batches, and almost-equal
+  huge-integer densities.
+- Five additional regressions cover 5,001-digit values, weights, capacity, and
+  answers, including zero-weight bonuses, sums, capacity DP, and filtering.
 - Seeded timings for N=200/W=100000, N=40 with huge capacity, and N=2000 with
   huge capacity. Wall and child-process CPU time include interpreter startup
   and input/output; reference construction and certificate checking are outside

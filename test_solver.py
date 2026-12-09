@@ -268,12 +268,28 @@ def main():
     print(f"PASS: {len(cases)} exact-reference cases in batches; wall={wall:.4f}s CPU={cpu:.4f}s", flush=True)
     # Verify that empty input and T=0 produce no lines, and that no state leaks
     # between separately launched, differently ordered batches.
-    for text in ("", "0\n"):
+    for text in ("", " \t\r\n", "0\n"):
         result = subprocess.run([sys.executable, str(PROGRAM)], input=text,
                                 text=True, capture_output=True, check=True)
         assert result.stdout == "" and result.stderr == ""
     run_batch(list(reversed(cases[:40])))
-    print("PASS: empty input, T=0, reversed multi-case batch", flush=True)
+    print("PASS: empty/whitespace input, T=0, reversed multi-case batch", flush=True)
+    # String-based regression avoids the test interpreter's own 4300-digit
+    # conversion limit while testing both huge input integers and huge answers.
+    huge = "1" + "0" * 5000
+    huge_plus_one = "1" + "0" * 4999 + "1"
+    giant_input = "\n".join([
+        "5", "1 0", f"0 {huge}",
+        "2 2", f"1 {huge}", f"1 {huge}",
+        "2 3", f"2 {huge}", f"3 {huge_plus_one}",
+        f"2 {huge}", f"{huge} 7", f"{huge_plus_one} 999",
+        "0 0", "",
+    ])
+    result = subprocess.run([sys.executable, str(PROGRAM)], input=giant_input,
+                            text=True, capture_output=True, check=True, timeout=10)
+    assert not result.stderr, result.stderr
+    assert result.stdout.splitlines() == [huge, "2" + "0" * 5000, huge_plus_one, "7", "0"]
+    print("PASS: 5 cases with 5001-digit values, weights, capacity, and answers", flush=True)
     forced = strategy_cases()
     for strategy in ("capacity_dp", "value_dp", "meet_in_middle", "branch_and_bound"):
         run_batch(forced, strategy=strategy)
